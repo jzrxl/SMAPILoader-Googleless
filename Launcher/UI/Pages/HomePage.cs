@@ -52,7 +52,8 @@ public class HomePage : LinearLayout
 
         _playGameButton = CreatePrimaryButton(context, GetPlayGameButtonText());
         _playGameButton.Click += OnPlayButtonClick;
-        body.AddView(_playGameButton);
+        if (GetPlayGameState() != PlayGameState.GameNotInstalled)
+            body.AddView(_playGameButton);
     }
 
     PlayGameState GetPlayGameState()

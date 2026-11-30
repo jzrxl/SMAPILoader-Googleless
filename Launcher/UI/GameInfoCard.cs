@@ -12,7 +12,7 @@ namespace Launcher.UI;
 public class GameInfoCard : InfoCard
 {
     const string Owner = "NRTnarathip";
-    const string GooglelessPatch = "IvanKr08";
+    const string GooglelessPatch = "IvanKr08 & jzrxl";
     const string Repo = "SMAPI-Android-Launcher";
     const string ReleasesUrl = "https://github.com/" + Owner + "/" + Repo + "/releases/latest";
 
@@ -183,9 +183,9 @@ public class GameInfoCard : InfoCard
             return $"Installed From {GameApkTool.GameInstalledFromStoreName}";
 
         if (GameApkTool.CurrentPackageInfo != null)
-            return $"Please Download Game Official From {GameApkTool.GameInstalledFromStoreName}";
+            return "Please provide the Stardew Valley APK (paid/unpaid).";
 
-        return "Please Download Game Official From Play Store Or Galaxy Store";
+        return "Please provide the Stardew Valley APK (paid/unpaid).";
     }
 
     static string GetLauncherBuildDateText()
