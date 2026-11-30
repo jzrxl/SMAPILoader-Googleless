@@ -10,8 +10,20 @@ abstract class LibPatcherBase<T> where T : struct, IUnsignedNumber<T> {
     public string LibFile { get; }
 
     internal LibPatcherBase(string dotnetHome) {
-        var ver = "9.0.22";
-        LibFile = Path.Combine(dotnetHome, @$"packs\Microsoft.NETCore.App.Runtime.Mono.android-{ArchName}\{ver}\runtimes\android-{ArchName}\native\libmonosgen-2.0.so");
+        var packName = $"Microsoft.NETCore.App.Runtime.Mono.android-{ArchName}";
+        var packsRoot = Path.Combine(dotnetHome, "packs", packName);
+        if (!Directory.Exists(packsRoot))
+            throw new DirectoryNotFoundException($"Runtime pack not found: {packsRoot}");
+
+        var ver = Directory.GetDirectories(packsRoot)
+            .Select(Path.GetFileName)
+            .Where(v => v != null && Version.TryParse(v, out _))
+            .OrderByDescending(v => Version.Parse(v!))
+            .FirstOrDefault()
+            ?? throw new DirectoryNotFoundException($"No versioned runtime packs found in {packsRoot}");
+
+        Console.WriteLine($"LibPatcher: auto-detected {packName} version {ver}");
+        LibFile = Path.Combine(packsRoot, ver, "runtimes", $"android-{ArchName}", "native", "libmonosgen-2.0.so");
     }
 
     public void Patch() {
@@ -98,4 +110,3 @@ abstract class LibPatcherBase<T> where T : struct, IUnsignedNumber<T> {
     protected abstract PatchData Patch_FieldAccessException();
     protected abstract PatchData Patch_MethodAccessException();
 }
-
