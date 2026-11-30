@@ -19,11 +19,11 @@ jobs:
     - name: Patch Mono Runtime
       run: dotnet run --project LibPatcher silent patch
     - name: Publish
-      run: dotnet publish ./SMAPIGameLoader/SMAPIGameLoader.csproj -c Release -f net9.0-android
+      run: dotnet publish ./Launcher/Launcher.csproj -c Release -f net9.0-android
     - name: Upload the APK
       uses: actions/upload-artifact@v4
       with:
         name: Built-APK
-        path: SMAPIGameLoader/bin/Release/net9.0-android/publish/*.apk
+        path: Launcher/bin/Release/net9.0-android/publish/*.apk
         if-no-files-found: error
         retention-days: 90
