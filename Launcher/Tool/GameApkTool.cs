@@ -48,6 +48,7 @@ internal static class GameApkTool
     }
 
     public static bool IsGameFromPlayStore => CurrentPackageInfo?.PackageName == GamePlayStorePackageName;
+    public static bool IsGameFromGalaxyStore => CurrentPackageInfo?.PackageName == GameGalaxyStorePackageName;
 
     public static Android.Content.Context GetContext => Application.Context;
 
