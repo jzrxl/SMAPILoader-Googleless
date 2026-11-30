@@ -18,7 +18,7 @@ This fork is currently synced with upstream **v2.1.1** but introduces a few spec
 
 ## Installation
 
-1. Grab the latest `.apk` from the [Actions](https://github.com/jzrxl/SMAPILoader-Googleless/actions) tab (look for the `Built-APK` artifact, download the `-Signed.apk`).
+1. Download the latest `-Signed.apk` from the [Releases](https://github.com/jzrxl/SMAPILoader-Googleless/releases) page.
 2. Install it on your device.
 3. Make sure you have the Stardew Valley APK saved somewhere on your phone.
 4. Open the launcher, point it to your game APK, let it patch, and play.
