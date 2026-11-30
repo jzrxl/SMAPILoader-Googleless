@@ -1,7 +1,5 @@
 ﻿using Octokit;
 using Launcher.Tool;
-using StardewValley.Network;
-using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
