@@ -12,6 +12,7 @@ namespace Launcher.UI;
 public class GameInfoCard : InfoCard
 {
     const string Owner = "NRTnarathip";
+    const string GooglelessPatch = "IvanKr08";
     const string Repo = "SMAPI-Android-Launcher";
     const string ReleasesUrl = "https://github.com/" + Owner + "/" + Repo + "/releases/latest";
 
@@ -41,6 +42,7 @@ public class GameInfoCard : InfoCard
 
         AddRow("Launcher Version", AppInfo.VersionString);
         AddRow("Launcher Build Code", AppInfo.BuildString);
+        AddRow("Googleless Patch", GooglelessPatch);
         AddRow("Launcher Build Date", GetLauncherBuildDateText());
         _latestVersion = AddRow("Launcher Latest Version");
         AddRow("Game Version", GameApkTool.CurrentGameVersion.ToString());
