@@ -84,7 +84,9 @@ or [Russian Discord Server](https://discord.gg/XCka9TDaGx).
 In the last two cases, don't forget to ping me (IvanKr08), because I don't just read them.
 
 # 📦 Building
-1. Install .NET SDK 8 and the Android SDK (I don't know anything about Android, but your SDK must support API 29).
+
+> **Fork note:** Upstream v2 uses .NET 9 / API 28+ and the new `Launcher/` folder. See [Launcher/docs/building.md](Launcher/docs/building.md) for the current upstream build guide.
+1. Install .NET SDK 9 and the Android SDK (I don't know anything about Android, but your SDK must support API 28).
 	The Android SDK must be specified in the ANDROID_HOME variable. If you're using Visual Studio,
 	you'll need to install the entire MAUI toolchain.
    (For some reason, the SDK manager doesn't appear, even if you install everything separately from MAUI.).
@@ -94,7 +96,7 @@ In the last two cases, don't forget to ping me (IvanKr08), because I don't just 
 5. "dotnet run --project LibPatcher patch".
    This will automatically patch the Mono runtime. If you don't do this, the game will fail to launch due to a MethodAccessException.
 (If you didn't patch it immediately, be sure to remove obj and bin before rebuilding.). [More information](/LibPatcher).
-6. Pray and perform "dotnet publish ./SMAPIGameLoader".
+6. Pray and perform "dotnet publish ./Launcher".
 7. If any errors occur, please report them via [Issues](https://github.com/IvanKr08/SMAPILoader-Googleless/issues) or
 	try to fix it yourself.
 8. If the build is successful, you can install the resulting APK.

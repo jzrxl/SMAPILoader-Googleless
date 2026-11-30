@@ -1,0 +1,197 @@
+﻿using Android.App;
+using Android.Content;
+using Android.Graphics;
+using Android.Graphics.Drawables;
+using Android.Util;
+using Android.Views;
+using Android.Widget;
+using System;
+using Orientation = Android.Widget.Orientation;
+
+namespace Launcher.UI.Pages;
+
+/// <summary>
+/// หน้า Settings: ธีมของ launcher (dark / christmas) และทิศทางหน้าจอ
+/// แต่ละค่าเป็น select field: หัวข้อด้านบน + กล่องค่าที่กดแล้วเปิด list ให้เลือก
+/// เปลี่ยนธีมแล้ว recreate activity เพื่อให้ทุกหน้าใช้สีใหม่
+/// </summary>
+internal sealed class SettingsPage : LinearLayout
+{
+    public SettingsPage(Context context) : base(context)
+    {
+        Orientation = Orientation.Vertical;
+        SetBackgroundColor(LauncherTheme.Parse(LauncherTheme.BackgroundHex));
+        LayoutParameters = new ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MatchParent,
+            ViewGroup.LayoutParams.MatchParent);
+
+        AddView(new PageHeader(context, "Settings"), new LayoutParams(
+            ViewGroup.LayoutParams.MatchParent,
+            ViewGroup.LayoutParams.WrapContent));
+
+        var body = new LinearLayout(context) { Orientation = Orientation.Vertical };
+        body.SetPadding(UI.Dp(context, 16), UI.Dp(context, 16),
+                        UI.Dp(context, 16), UI.Dp(context, 24));
+
+        var scroll = new ScrollView(context) { FillViewport = false };
+        scroll.AddView(body, new ScrollView.LayoutParams(
+            ViewGroup.LayoutParams.MatchParent,
+            ViewGroup.LayoutParams.WrapContent));
+        AddView(scroll, new LayoutParams(
+            ViewGroup.LayoutParams.MatchParent, 0, 1f));
+
+        body.AddView(CreateSelectField(context, "Theme",
+            ["Dark", "Christmas"],
+            LauncherTheme.CurrentName == LauncherTheme.ChristmasName ? 1 : 0,
+            index => ApplyTheme(context, index == 1 ? LauncherTheme.ChristmasName : LauncherTheme.DarkName)),
+            new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+
+        body.AddView(CreateSelectField(context, "Screen Orientation",
+            ["Auto", "Portrait", "Landscape"],
+            LauncherOrientation.Current,
+            index => ApplyOrientation(context, index)),
+            new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
+            { TopMargin = UI.Dp(context, 16) });
+    }
+
+    static LinearLayout CreateSelectField(Context context, string title,
+        string[] items, int selectedIndex, Action<int> onSelected)
+    {
+        var field = new LinearLayout(context) { Orientation = Orientation.Vertical };
+        int selected = selectedIndex;
+
+        var titleView = new TextView(context) { Text = title };
+        titleView.SetTextSize(ComplexUnitType.Sp, 13);
+        titleView.SetTextColor(LauncherTheme.Parse(LauncherTheme.TextSecondaryHex));
+        titleView.SetPadding(UI.Dp(context, 4), 0, 0, UI.Dp(context, 6));
+        field.AddView(titleView);
+
+        var box = new LinearLayout(context) { Orientation = Orientation.Horizontal };
+        box.SetGravity(GravityFlags.CenterVertical);
+        box.SetPadding(UI.Dp(context, 16), 0, UI.Dp(context, 12), 0);
+        box.Clickable = true;
+        box.Focusable = true;
+        box.Background = UI.CreateRippleDrawable(context,
+            LauncherTheme.CardBackgroundHex,
+            LauncherTheme.ChipRadiusDp,
+            LauncherTheme.DividerHex);
+        field.AddView(box, new LayoutParams(
+            ViewGroup.LayoutParams.MatchParent, UI.Dp(context, 52)));
+
+        var valueView = new TextView(context) { Text = items[selected] };
+        valueView.SetTextSize(ComplexUnitType.Sp, 15);
+        valueView.SetTextColor(LauncherTheme.Parse(LauncherTheme.TextPrimaryHex));
+        valueView.SetTypeface(LauncherTheme.TitleTypeface, TypefaceStyle.Normal);
+        box.AddView(valueView, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WrapContent, 1f));
+
+        var chevron = new TextView(context) { Text = "▾" };
+        chevron.SetTextSize(ComplexUnitType.Sp, 15);
+        chevron.SetTextColor(LauncherTheme.Parse(LauncherTheme.TextSecondaryHex));
+        chevron.SetPadding(UI.Dp(context, 8), 0, 0, 0);
+        box.AddView(chevron);
+
+        void ShowPopup()
+        {
+            var popup = new ListPopupWindow(context)
+            {
+                AnchorView = box,
+                Width = box.Width,
+            };
+            popup.SetBackgroundDrawable(CreatePopupBackground(context));
+            popup.SetAdapter(new DropdownAdapter(context, items, selected));
+            popup.SetOnItemClickListener(new ItemClickListener(position =>
+            {
+                popup.Dismiss();
+                if (position == selected)
+                    return;
+
+                selected = position;
+                valueView.Text = items[position];
+                onSelected(position);
+            }));
+            popup.Show();
+        }
+
+        box.Click += (s, e) => ShowPopup();
+        return field;
+    }
+
+    //popup ใช้สีตามธีมปัจจุบัน (ListPopupWindow default สีดำจาก base theme)
+    static Drawable CreatePopupBackground(Context context)
+    {
+        var background = new GradientDrawable();
+        background.SetShape(ShapeType.Rectangle);
+        background.SetCornerRadius(UI.Dp(context, LauncherTheme.ChipRadiusDp));
+        background.SetColor(LauncherTheme.Parse(LauncherTheme.CardBackgroundHex));
+        background.SetStroke(UI.Dp(context, 1), LauncherTheme.Parse(LauncherTheme.DividerHex));
+        return background;
+    }
+
+    static void ApplyTheme(Context context, string themeName)    {
+        if (LauncherTheme.CurrentName == themeName)
+            return;
+
+        LauncherTheme.Set(themeName);
+        if (context is Activity activity)
+            activity.Recreate();
+    }
+
+    static void ApplyOrientation(Context context, int value)
+    {
+        if (LauncherOrientation.Current == value)
+            return;
+
+        LauncherOrientation.Set(value);
+        if (context is Activity activity)
+            LauncherOrientation.Apply(activity);
+    }
+
+    sealed class ItemClickListener : Java.Lang.Object, AdapterView.IOnItemClickListener
+    {
+        readonly Action<int> _onClick;
+
+        public ItemClickListener(Action<int> onClick) => _onClick = onClick;
+
+        public void OnItemClick(AdapterView? parent, View? view, int position, long id)
+            => _onClick(position);
+    }
+
+    /// <summary>แถวใน popup: สีตามธีมปัจจุบัน + เครื่องหมาย ✓ ตัวที่เลือก</summary>
+    sealed class DropdownAdapter : ArrayAdapter<string>
+    {
+        readonly int _selected;
+
+        public DropdownAdapter(Context context, string[] items, int selectedIndex)
+            : base(context, Android.Resource.Layout.SimpleListItem1, items)
+            => _selected = selectedIndex;
+
+        public override View GetView(int position, View? convertView, ViewGroup parent)
+        {
+            var context = Context!;
+            var row = new LinearLayout(context) { Orientation = Orientation.Horizontal };
+            row.SetGravity(GravityFlags.CenterVertical);
+            row.SetPadding(UI.Dp(context, 16), UI.Dp(context, 12),
+                           UI.Dp(context, 16), UI.Dp(context, 12));
+            row.Background = UI.CreateRippleDrawable(context, null, LauncherTheme.ChipRadiusDp);
+
+            var text = new TextView(context) { Text = GetItem(position) };
+            text.SetTextSize(ComplexUnitType.Sp, 15);
+            text.SetTextColor(LauncherTheme.Parse(LauncherTheme.TextPrimaryHex));
+            text.SetTypeface(LauncherTheme.TitleTypeface, TypefaceStyle.Normal);
+            row.AddView(text, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WrapContent, 1f));
+
+            if (position == _selected)
+            {
+                var check = new TextView(context) { Text = "✓" };
+                check.SetTextSize(ComplexUnitType.Sp, 16);
+                check.SetTextColor(LauncherTheme.Parse(LauncherTheme.AccentHex));
+                check.SetPadding(UI.Dp(context, 8), 0, 0, 0);
+                row.AddView(check);
+            }
+
+            return row;
+        }
+    }
+}
