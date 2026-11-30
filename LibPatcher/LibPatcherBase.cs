@@ -15,12 +15,12 @@ abstract class LibPatcherBase<T> where T : struct, IUnsignedNumber<T> {
         if (!Directory.Exists(packsRoot))
             throw new DirectoryNotFoundException($"Runtime pack not found: {packsRoot}");
 
-        var ver = Directory.GetDirectories(packsRoot)
+    var ver = Directory.GetDirectories(packsRoot)
             .Select(Path.GetFileName)
-            .Where(v => v != null && Version.TryParse(v, out _))
+            .Where(v => v != null && Version.TryParse(v, out var sv) && sv.Major == 9)
             .OrderByDescending(v => Version.Parse(v!))
             .FirstOrDefault()
-            ?? throw new DirectoryNotFoundException($"No versioned runtime packs found in {packsRoot}");
+            ?? throw new DirectoryNotFoundException($"No 9.x runtime pack found in {packsRoot}");
 
         Console.WriteLine($"LibPatcher: auto-detected {packName} version {ver}");
         LibFile = Path.Combine(packsRoot, ver, "runtimes", $"android-{ArchName}", "native", "libmonosgen-2.0.so");

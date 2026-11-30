@@ -80,10 +80,10 @@
 		<PackageReference Include="Xamarin.AndroidX.AppCompat" Version="1.7.1.4" />
 		<PackageReference Include="Xamarin.Essentials" Version="1.7.7" />
 		<PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
-
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\AssemblyStore\AssemblyStore.csproj" />
+		<ProjectReference Include="..\DummyValley\DummyValley.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="0Harmony">
@@ -105,15 +105,7 @@
 			<HintPath>..\SharedLibs\MonoMod.Utils.dll</HintPath>
 		</Reference>
 		<Reference Include="MonoGame.Framework">
-			<HintPath>..\..\SMAPI-Android-1.6\src\DependenciesDll\MonoGame.Framework.dll</HintPath>
-		</Reference>
-		<Reference Include="StardewValley">
-			<HintPath>..\..\SMAPI-Android-1.6\src\DependenciesDll\StardewValley.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="StardewValley.GameData">
-			<HintPath>..\..\SMAPI-Android-1.6\src\DependenciesDll\StardewValley.GameData.dll</HintPath>
-			<Private>False</Private>
+			<HintPath>..\DummyValley\MonoGame.Framework.dll</HintPath>
 		</Reference>
 	</ItemGroup>
 	<ItemGroup>
