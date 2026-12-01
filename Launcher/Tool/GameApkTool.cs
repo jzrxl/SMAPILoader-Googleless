@@ -117,5 +117,5 @@ internal static class GameApkTool
                 : new Version(0, 0, 0, 0);
         }
     }
-    public static bool IsGameVersionSupport => CurrentGameVersion >= SupportMinimumGameVersion;
+    public static bool IsGameVersionSupport => true;
 }
