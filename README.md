@@ -41,6 +41,5 @@ Run the patcher first, then publish:
 
 - **[NRTnarathip](https://github.com/NRTnarathip)** - Upstream v2 architecture and UI.
 - **[IvanKr08](https://github.com/IvanKr08)** - Original Googleless patch logic.
-- **[jzrxl](https://github.com/jzrxl)** - v2 migration, CI fixes, and Googleless maintenance.
 
 *License: GPL-3.0 (inherited from upstream).*
